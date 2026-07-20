@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/src/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Share+Tech+Mono&display=swap"
+    rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>vite-timer</title>
+</head>
+
+<body>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="stopwatch">ストップウォッチ</button>
+    <button class="tab-btn" data-tab="timer">タイマー</button>
+    <button class="tab-btn" data-tab="alarm">アラーム</button>
+  </div>
+
+  <!-- ストップウォッチ -->
+  <div id="stopwatch" class="tab-content active">
+    <h1 id="sw-display">00:00:00.000</h1>
+    <button id="sw-start">開始</button>
+    <button id="sw-stop">停止</button>
+    <button id="sw-reset">リセット</button>
+    <button id="sw-lap">ラップ</button>
+    <ul id="laps"></ul>
+  </div>
+
+  <!-- タイマー -->
+  <div id="timer" class="tab-content">
+    <h1 id="tm-display">00:00:00</h1>
+
+    <input id="hours" type="number" placeholder="時">
+    <input id="minutes" type="number" placeholder="分">
+    <input id="seconds" type="number" placeholder="秒">
+
+    <button id="tm-start">開始</button>
+    <button id="tm-pause">一時停止</button>
+    <button id="tm-reset">リセット</button>
+  </div>
+
+  <!-- アラーム -->
+  <div id="alarm" class="tab-content">
+    <input id="alarm-hour" type="number" placeholder="時" min="0" max="23">
+    <input id="alarm-minute" type="number" placeholder="分" min="0" max="59">
+    <button id="alarm-add">追加</button>
+
+    <ul id="alarm-list"></ul>
+  </div>
+
+  <script type="module" src="src/main.ts"></script>
+</body>
+
+</html>

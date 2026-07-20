@@ -1,0 +1,218 @@
+/* 基本設定 */
+:root {
+  --bg-color: #0a0b10;
+  --panel-color: rgba(20, 25, 35, 0.8);
+  --accent-color: #00f2ff; /* サイアン（近未来の青） */
+  --accent-glow: 0 0 10px #00f2ff, 0 0 20px #00f2ff;
+  --text-color: #e0e0e0;
+  --danger-color: #ff0055;
+}
+
+body {
+  background-color: var(--bg-color);
+  background-image: 
+    radial-gradient(circle at 50% 50%, #1a2a44 0%, #0a0b10 100%);
+  color: var(--text-color);
+  font-family: 'Orbitron', sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  margin: 0;
+  overflow-x: hidden;
+}
+
+/* タブボタン */
+.tabs {
+  margin-bottom: 2rem;
+  display: flex;
+  gap: 10px;
+}
+
+.tab-btn {
+  background: transparent;
+  border: 1px solid var(--accent-color);
+  color: var(--accent-color);
+  padding: 10px 20px;
+  cursor: pointer;
+  font-family: 'Orbitron', sans-serif;
+  transition: 0.3s;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  clip-path: polygon(10% 0, 100% 0, 90% 100%, 0% 100%);
+}
+
+.tab-btn.active {
+  background: var(--accent-color);
+  color: #000;
+  box-shadow: var(--accent-glow);
+}
+
+/* コンテンツエリア */
+.tab-content {
+  display: none;
+  background: var(--panel-color);
+  padding: 3rem;
+  border-radius: 15px;
+  border: 1px solid rgba(0, 242, 255, 0.3);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+  width: 90%;
+  max-width: 500px;
+  text-align: center;
+}
+
+.tab-content.active {
+  display: block;
+  animation: fadeIn 0.5s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* デジタル表示 */
+h1 {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 4rem;
+  color: var(--accent-color);
+  text-shadow: var(--accent-glow);
+  margin: 1rem 0;
+}
+
+/* 入力フォーム */
+input[type="number"] {
+  background: rgba(0, 0, 0, 0.5);
+  border: 1px solid var(--accent-color);
+  color: var(--accent-color);
+  padding: 10px;
+  width: 60px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 1.2rem;
+  text-align: center;
+  margin: 5px;
+}
+
+/* 操作ボタン */
+button:not(.tab-btn) {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--text-color);
+  color: var(--text-color);
+  padding: 10px 20px;
+  margin: 10px 5px;
+  cursor: pointer;
+  font-family: 'Orbitron', sans-serif;
+  transition: 0.2s;
+}
+
+button:not(.tab-btn):hover {
+  background: var(--text-color);
+  color: #000;
+}
+
+/* 特定のボタン色 */
+#sw-start, #tm-start, #alarm-add {
+  border-color: var(--accent-color);
+  color: var(--accent-color);
+}
+
+#sw-stop, #tm-pause {
+  border-color: var(--danger-color);
+  color: var(--danger-color);
+}
+
+/* リスト表示 */
+ul {
+  list-style: none;
+  padding: 0;
+  margin-top: 20px;
+  max-height: 200px;
+  overflow-y: auto;
+  border-top: 1px solid rgba(0, 242, 255, 0.2);
+}
+
+li {
+  padding: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: 'Share Tech Mono', monospace;
+}
+
+/* スクロールバーのカスタマイズ */
+::-webkit-scrollbar {
+  width: 5px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--accent-color);
+}
+
+/* style.css に追加または修正 */
+
+/* リストアイテム内のレイアウト調整 */
+#alarm-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.03);
+  margin-bottom: 8px;
+  padding: 10px 15px;
+  border-radius: 8px;
+}
+
+.alarm-time {
+  font-size: 1.5rem;
+  color: var(--accent-color);
+  min-width: 80px;
+}
+
+/* ON/OFFボタンのグループ */
+.alarm-btn-group {
+  display: flex;
+  gap: 0; /* 隙間をなくして連結させる */
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.status-btn {
+  margin: 0 !important; /* 上書き */
+  padding: 5px 15px !important;
+  font-size: 0.8rem;
+  border: none !important;
+  background: transparent;
+  color: #666;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+/* ONがアクティブな時（サイアン） */
+.active-on {
+  background: var(--accent-color) !important;
+  color: #000 !important;
+  box-shadow: 0 0 10px var(--accent-color);
+}
+
+/* OFFがアクティブな時（赤） */
+.active-off {
+  background: var(--danger-color) !important;
+  color: #fff !important;
+  box-shadow: 0 0 10px var(--danger-color);
+}
+
+/* 削除ボタン */
+.delete-btn {
+  background: transparent !important;
+  border: none !important;
+  color: #555 !important;
+  font-size: 1.2rem;
+  margin-left: 10px !important;
+  padding: 0 5px !important;
+}
+
+.delete-btn:hover {
+  color: var(--danger-color) !important;
+}
