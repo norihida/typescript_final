@@ -28,10 +28,20 @@ const getInputValues = () => {
   return { h, m, s };
 };
 
+// タイマー部分のイベントリスナーを修正
 document.getElementById("tm-start")!
   .addEventListener("click", () => {
-    const { h, m, s } = getInputValues();
-    timer.setTime(h, m, s);
+    // 一時停止中でない（新規開始またはリセット後）場合のみ、入力値をセットする
+    if (!timer.canResume) {
+      const { h, m, s } = getInputValues();
+      if (h === 0 && m === 0 && s === 0) {
+        alert("時間を設定してください");
+        return;
+      }
+      timer.setTime(h, m, s);
+    }
+    
+    // タイマーを開始（一時停止中ならそのまま続きから動く）
     timer.start();
   });
 
