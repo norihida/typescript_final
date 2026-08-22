@@ -14,28 +14,17 @@
 <body>
 
   <div class="tabs">
-    <button class="tab-btn active" data-tab="stopwatch">ストップウォッチ</button>
-    <button class="tab-btn" data-tab="timer">タイマー</button>
+    <button class="tab-btn active" data-tab="timer">タイマー</button>
     <button class="tab-btn" data-tab="alarm">アラーム</button>
   </div>
 
-  <!-- ストップウォッチ -->
-  <div id="stopwatch" class="tab-content active">
-    <h1 id="sw-display">00:00:00.000</h1>
-    <button id="sw-start">開始</button>
-    <button id="sw-stop">停止</button>
-    <button id="sw-reset">リセット</button>
-    <button id="sw-lap">ラップ</button>
-    <ul id="laps"></ul>
-  </div>
-
   <!-- タイマー -->
-  <div id="timer" class="tab-content">
+  <div id="timer" class="tab-content active">
     <h1 id="tm-display">00:00:00</h1>
 
-    <input id="hours" type="number" placeholder="時">
-    <input id="minutes" type="number" placeholder="分">
-    <input id="seconds" type="number" placeholder="秒">
+    <input id="hours" type="number" placeholder="時" min="-1" max="100" value="0">
+    <input id="minutes" type="number" placeholder="分" min="-1" max="60" value="0">
+    <input id="seconds" type="number" placeholder="秒" min="-1" max="60" value="0">
 
     <button id="tm-start">開始</button>
     <button id="tm-pause">一時停止</button>
@@ -44,11 +33,28 @@
 
   <!-- アラーム -->
   <div id="alarm" class="tab-content">
-    <input id="alarm-hour" type="number" placeholder="時" min="0" max="23">
-    <input id="alarm-minute" type="number" placeholder="分" min="0" max="59">
+    <input id="alarm-hour" type="number" placeholder="時" min="-1" max="24">
+    <input id="alarm-minute" type="number" placeholder="分" min="-1" max="60">
     <button id="alarm-add">追加</button>
 
     <ul id="alarm-list"></ul>
+  </div>
+
+  <div id="alarm-modal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <h2>SYSTEM ALERT</h2>
+      <p id="modal-time"></p>
+      <p>アラームの時間です！</p>
+      <button id="modal-stop-btn">STOP ALARM</button>
+    </div>
+  </div>
+
+  <div id="tm-modal" class="modal" style="display: none;">
+    <div class="modal-content timer-alert">
+      <h2>TIMER EXPIRED</h2>
+      <p>設定した時間になりました！</p>
+      <button id="tm-modal-stop-btn">CLOSE</button>
+    </div>
   </div>
 
   <script type="module" src="src/main.ts"></script>

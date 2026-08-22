@@ -11,12 +11,21 @@ export class Alarm {
 
   private listEl: HTMLElement;
 
-  constructor(listId: string) {
-    this.listEl = document.getElementById(listId)!;
-    this.load();
-    this.startChecking();
-    this.render();
-  }
+constructor(listId: string) {
+  this.listEl = document.getElementById(listId)!;
+  
+  // 音が終わったら強制的に最初から再生させるイベントを追加
+  this.audio.addEventListener('ended', () => {
+    if (this.audio.loop) {
+      this.audio.currentTime = 0;
+      this.audio.play();
+    }
+  });
+
+  this.load();
+  this.startChecking();
+  this.render();
+}
 
   // 追加
   add(hour: number, minute: number) {
@@ -79,29 +88,43 @@ private startChecking() {
 private audio = new Audio("alarm.mp3");
 
 private ring(id: number) {
-  // 1. 重要：アラートを出す前に enabled を false にして、次の秒でまた鳴るのを防ぐ
   this.toggle(id); 
 
-  // 2. 音声再生の試行
+  // 音声の設定
   this.audio.currentTime = 0;
-  const playPromise = this.audio.play();
+  this.audio.loop = true;
+  this.audio.play().catch(e => console.error("Play failed", e));
 
-  if (playPromise !== undefined) {
-    playPromise.catch(error => {
-      console.error("音声再生がブロックされました。画面を一度クリックしてください。", error);
-    });
-  }
+  // --- 自作ダイアログを表示 ---
+  const modal = document.getElementById("alarm-modal")!;
+  const stopBtn = document.getElementById("modal-stop-btn")!;
+  const timeDisplay = document.getElementById("modal-time")!;
 
-  // 3. 通知（alertは処理を止めるので最後が良い）
-  // setTimeoutでわずかに遅らせることで、ブラウザが音声を再生する時間を確保しやすくなります
-  setTimeout(() => {
-    alert(`アラームの時間です！ (${new Date().toLocaleTimeString()})`);
-  }, 100);
+  timeDisplay.textContent = new Date().toLocaleTimeString();
+  modal.style.display = "flex"; // 画面を表示
+
+  // ストップボタンを押した時の処理
+  stopBtn.onclick = () => {
+    this.audio.pause();
+    this.audio.loop = false;
+    modal.style.display = "none"; // 画面を隠す
+  };
 }
 
   // 表示
   private render() {
     this.listEl.innerHTML = "";
+
+    if (this.alarms.length === 0) {
+      const emptyMsg = document.createElement("p");
+      emptyMsg.textContent = "アラームが登録されていません";
+      emptyMsg.style.textAlign = "center";
+      emptyMsg.style.padding = "20px";
+      emptyMsg.style.color = "var(--text-dim)"; // CSS変数を使っている場合
+      emptyMsg.style.gridColumn = "1 / -1";   // レイアウト崩れ防止（必要に応じて）
+      this.listEl.appendChild(emptyMsg);
+      return; // 登録がないのでここで処理を終了する
+    }
 
     this.alarms.forEach(alarm => {
       const li = document.createElement("li");

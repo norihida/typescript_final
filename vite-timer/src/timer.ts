@@ -32,18 +32,24 @@ export class Timer {
   start() {
     if (this.isRunning || this.remainingTime <= 0) return;
 
+    // 再開するので赤色クラスを消す
+    this.display.classList.remove("paused");
+
     this.isRunning = true;
     this.isPaused = false;
     this.startTime = Date.now();
-
     this.timerId = setInterval(() => this.update(), 10);
   }
 
   pause() {
     if (!this.isRunning) return;
 
+    // クラスを追加（これで赤くなるはず）
+    this.display.classList.add("paused");
+    console.log("Paused class added:", this.display.classList.contains("paused")); // デバッグ用
+
     this.isRunning = false;
-    this.isPaused = true; // 一時停止状態にする
+    this.isPaused = true;
     if (this.timerId !== null) {
       clearInterval(this.timerId);
     }
@@ -52,7 +58,11 @@ export class Timer {
   reset() {
     this.pause();
     this.isPaused = false;
-    this.remainingTime = 0; // キャンセル時は0に戻す
+    this.remainingTime = 0;
+    
+    // リセット時も赤色を消す（初期状態の青に戻す）
+    this.display.classList.remove("paused");
+    
     this.updateDisplay();
   }
 
@@ -73,12 +83,28 @@ export class Timer {
   private finish() {
     this.pause();
     this.isPaused = false;
-    
-    // 音を鳴らす
+
+    // 1. 音声をループ再生
     this.audio.currentTime = 0;
-    this.audio.play().catch(e => console.error("音の再生に失敗:", e));
-    
-    alert("タイマーの時間になりました！");
+    this.audio.loop = true;
+    this.audio.play().catch(e => console.error("Play failed", e));
+
+    // 2. タイマー用モーダルの要素を取得
+    const modal = document.getElementById("tm-modal")!;
+    const stopBtn = document.getElementById("tm-modal-stop-btn")!;
+
+    // 3. モーダルを表示
+    modal.style.display = "flex";
+
+    // 4. ストップボタンが押された時の処理
+    stopBtn.onclick = () => {
+      this.audio.pause();
+      this.audio.loop = false;
+      this.audio.currentTime = 0;
+      modal.style.display = "none";
+      
+      this.reset(); // タイマーを初期状態に戻す（必要に応じて）
+    };
   }
 
   private updateDisplay() {

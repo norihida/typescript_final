@@ -1,22 +1,5 @@
-import { Stopwatch } from "./stopwatch";
 import { Timer } from "./timer";
 import { Alarm } from "./alarm";
-
-// ストップウォッチ
-const stopwatch = new Stopwatch("sw-display", "laps");
-
-document.getElementById("sw-start")!
-  .addEventListener("click", () => stopwatch.start());
-
-document.getElementById("sw-stop")!
-  .addEventListener("click", () => stopwatch.stop());
-
-document.getElementById("sw-reset")!
-  .addEventListener("click", () => stopwatch.reset());
-
-document.getElementById("sw-lap")!
-  .addEventListener("click", () => stopwatch.lap());
-
 
 // タイマー
 const timer = new Timer("tm-display");
@@ -134,3 +117,39 @@ document.getElementById("alarm-add")!.addEventListener("click", () => {
 
 // 初回起動時も実行
 setDefaultAlarmTime();
+
+const setupLoopingInputs = () => {
+  const loopInput = (id: string, minLimit: number, maxLimit: number) => {
+    const el = document.getElementById(id) as HTMLInputElement;
+    if (!el) return;
+
+    el.addEventListener("input", () => {
+      let val = parseInt(el.value);
+
+      // ループ処理
+      if (val >= maxLimit) el.value = "0";
+      if (val <= minLimit) el.value = String(maxLimit - 1);
+      
+      // 空欄になった場合の処理（バックスペースで消した時など）
+      if (isNaN(val)) el.value = "0";
+
+      // 2桁表示を維持するための整形（1桁の時に0を付ける）
+      // タイマーの3桁問題を解決するために、入力された値を常にチェックします
+      if (el.value.length > 2 && id !== "hours") {
+          el.value = el.value.slice(-2);
+      }
+    });
+  };
+
+  // アラーム用（0-23, 0-59）
+  loopInput("alarm-hour", -1, 24);
+  loopInput("alarm-minute", -1, 60);
+
+  // タイマー用（時だけは99までOKにする例）
+  loopInput("hours", -1, 100);
+  loopInput("minutes", -1, 60);
+  loopInput("seconds", -1, 60);
+};
+
+// 実行
+setupLoopingInputs();
