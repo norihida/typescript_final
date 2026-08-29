@@ -97,6 +97,22 @@ input[type="number"] {
   margin: 5px;
 }
 
+/* --- ここから追加：入力不可（disabled）状態のスタイル --- */
+input[type="number"]:disabled {
+  /* 輝きを消す */
+  text-shadow: none;
+  /* 文字色を暗いグレーにする */
+  color: #555 !important; 
+  /* 枠線の色を暗くし、輝きを消す */
+  border-color: #222 !important;
+  /* 背景をより透明または暗くする */
+  background: rgba(0, 0, 0, 0.5);
+  /* マウスカーソルを「禁止」マークにする */
+  cursor: not-allowed;
+  /* 選択できない感じを出すために少し透明度を下げる */
+  opacity: 0.6;
+}
+
 /* 操作ボタン */
 button:not(.tab-btn) {
   background: rgba(255, 255, 255, 0.05);
