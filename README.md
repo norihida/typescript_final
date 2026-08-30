@@ -4,6 +4,7 @@
 cd vite-project
 cd vite-calculator
 cd vite-easy-calculator
+cd vite-timer
 
 npm run dev
 開発・動作確認用

@@ -18,7 +18,7 @@ document.getElementById("tm-start")!
     if (!timer.canResume) {
       const { h, m, s } = getInputValues();
       if (h === 0 && m === 0 && s === 0) {
-        alert("時間を設定してください");
+        showSystemMessage("tm-error", "TIME NOT SET");
         return;
       }
       timer.setTime(h, m, s);
@@ -153,3 +153,14 @@ const setupLoopingInputs = () => {
 
 // 実行
 setupLoopingInputs();
+
+const showSystemMessage = (elementId: string, message: string) => {
+  const el = document.getElementById(elementId)!;
+  el.textContent = `> ERROR: ${message}`;
+  el.classList.add("visible");
+
+  // 3秒後に自動で消す
+  setTimeout(() => {
+    el.classList.remove("visible");
+  }, 3000);
+};

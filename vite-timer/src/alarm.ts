@@ -30,7 +30,8 @@ constructor(listId: string) {
   // 追加
   add(hour: number, minute: number) {
     if (this.alarms.length >= this.maxAlarms) {
-      alert("アラームは最大5件までです");
+      // alertの代わりに自作メソッドを呼び出す
+      this.showSystemMessage("alarm-error", "MEMORY FULL (MAX 5)");
       return;
     }
 
@@ -44,6 +45,19 @@ constructor(listId: string) {
     this.alarms.push(newAlarm);
     this.save();
     this.render();
+  }
+
+    private showSystemMessage(elementId: string, message: string) {
+    const el = document.getElementById(elementId);
+    if (!el) return;
+
+    el.textContent = `> ${message}`;
+    el.classList.add("visible");
+
+    // 3秒後に自動で消す
+    setTimeout(() => {
+      el.classList.remove("visible");
+    }, 3000);
   }
 
   // ON/OFF
