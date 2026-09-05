@@ -31,7 +31,7 @@ constructor(listId: string) {
   add(hour: number, minute: number) {
     if (this.alarms.length >= this.maxAlarms) {
       // alertの代わりに自作メソッドを呼び出す
-      this.showSystemMessage("alarm-error", "MEMORY FULL (MAX 5)");
+      this.showSystemMessage("alarm-error", "ERROR: MEMORY FULL (MAX 5)");
       return;
     }
 

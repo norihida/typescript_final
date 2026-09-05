@@ -18,7 +18,7 @@ document.getElementById("tm-start")!
     if (!timer.canResume) {
       const { h, m, s } = getInputValues();
       if (h === 0 && m === 0 && s === 0) {
-        showSystemMessage("tm-error", "TIME NOT SET");
+        showSystemMessage("tm-error", "TIME SETUP REQUIRED");
         return;
       }
       timer.setTime(h, m, s);
@@ -124,34 +124,43 @@ const setupLoopingInputs = () => {
     if (!el) return;
 
     el.addEventListener("input", () => {
-      let val = parseInt(el.value);
-
-      // ループ処理
-      if (val >= maxLimit) el.value = "0";
-      if (val <= minLimit) el.value = String(maxLimit - 1);
-      
-      // 空欄になった場合の処理（バックスペースで消した時など）
-      if (isNaN(val)) el.value = "0";
-
-      // 2桁表示を維持するための整形（1桁の時に0を付ける）
-      // タイマーの3桁問題を解決するために、入力された値を常にチェックします
-      if (el.value.length > 2 && id !== "hours") {
-          el.value = el.value.slice(-2);
+      // 1. まず、3桁以上の入力を防ぐ（末尾の2桁を強制的に取得）
+      // これにより、111 と打っても 11 になり、011 と打っても 11 になります
+      if (el.value.length > 2) {
+        el.value = el.value.slice(-2);
       }
+
+      // 2. 数値として解釈（これで 000 や 011 などの余分な0が消える）
+      let val = parseInt(el.value, 10);
+
+      // 3. 空（消された時）や、0が連続した場合は 0 に固定
+      if (isNaN(val)) {
+        el.value = "0";
+        return;
+      }
+
+      // 4. ループ処理
+      if (val >= maxLimit) val = 0;
+      if (val <= minLimit) val = maxLimit - 1;
+
+      // 5. 最終的な値を文字列としてセット（0000 -> "0", 011 -> "11"）
+      el.value = val.toString();
+    });
+
+    // フォーカスが外れた時、万が一空だったら0を入れる（念押し）
+    el.addEventListener("blur", () => {
+      if (el.value === "") el.value = "0";
     });
   };
 
-  // アラーム用（0-23, 0-59）
+  // すべての項目を2桁制限（maxLimit 24 or 60 or 100）でループさせる
   loopInput("alarm-hour", -1, 24);
   loopInput("alarm-minute", -1, 60);
-
-  // タイマー用（時だけは99までOKにする例）
-  loopInput("hours", -1, 100);
+  loopInput("hours", -1, 100); // 99の次が0
   loopInput("minutes", -1, 60);
   loopInput("seconds", -1, 60);
 };
 
-// 実行
 setupLoopingInputs();
 
 const showSystemMessage = (elementId: string, message: string) => {
