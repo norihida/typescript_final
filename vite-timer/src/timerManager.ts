@@ -29,7 +29,12 @@ export class TimerManager {
   }
 
   setTime(hours: number, minutes: number, seconds: number): void {
-    this.totalTime = hours * 3600000 + minutes * 60000 + seconds * 1000;
+    const safeHours = this.clampInt(hours, 0, 99);
+    const safeMinutes = this.clampInt(minutes, 0, 59);
+    const safeSeconds = this.clampInt(seconds, 0, 59);
+
+    this.totalTime =
+      safeHours * 3600000 + safeMinutes * 60000 + safeSeconds * 1000;
     this.remainingTime = this.totalTime;
     this.callbacks.onTick?.(this.remainingTime);
   }
@@ -90,5 +95,10 @@ export class TimerManager {
   private setState(newState: TimerState): void {
     this.state = newState;
     this.callbacks.onStateChange?.(newState);
+  }
+
+  private clampInt(value: number, min: number, max: number): number {
+    if (!Number.isFinite(value)) return min;
+    return Math.min(max, Math.max(min, Math.floor(value)));
   }
 }
