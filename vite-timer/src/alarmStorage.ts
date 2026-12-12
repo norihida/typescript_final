@@ -1,6 +1,6 @@
 //localStorage へのアラームデータ保存・読み込み
 
-import { AlarmItem } from "./types";
+import type { AlarmItem } from "./types";
 
 export class AlarmStorage {
   private readonly storageKey = "alarms";

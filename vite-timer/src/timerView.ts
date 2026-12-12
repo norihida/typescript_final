@@ -2,10 +2,12 @@
 
 import { SoundPlayer } from "./soundPlayer";
 import { TimerManager } from "./timerManager";
-import { TimerState } from "./types";
+import type { TimerState } from "./types";
 import { setupLoopingInput, showSystemMessage } from "./uiHelper";
 
 export class TimerView {
+  private timerManager: TimerManager;
+  private soundPlayer: SoundPlayer;
   private displayEl: HTMLElement;
   private hourInput: HTMLInputElement;
   private minInput: HTMLInputElement;
@@ -16,10 +18,9 @@ export class TimerView {
   private modalEl: HTMLElement;
   private modalStopBtn: HTMLElement;
 
-  constructor(
-    private timerManager: TimerManager,
-    private soundPlayer: SoundPlayer
-  ) {
+  constructor(timerManager: TimerManager, soundPlayer: SoundPlayer) {
+    this.timerManager = timerManager;
+    this.soundPlayer = soundPlayer;
     this.displayEl = document.getElementById("tm-display")!;
     this.hourInput = document.getElementById("hours") as HTMLInputElement;
     this.minInput = document.getElementById("minutes") as HTMLInputElement;

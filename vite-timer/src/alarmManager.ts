@@ -1,7 +1,7 @@
 //アラーム一覧の管理（追加/削除/ON・OFF/上限）・1秒ごとの時刻照合（DOM非依存）
 
 import { AlarmStorage } from "./alarmStorage";
-import { AlarmItem } from "./types";
+import type { AlarmItem } from "./types";
 
 export type AlarmCallbacks = {
   onChange?: (alarms: AlarmItem[]) => void;
@@ -14,8 +14,10 @@ export class AlarmManager {
   private readonly maxAlarms = 5;
   private checkIntervalId: ReturnType<typeof setInterval> | null = null;
   private callbacks: AlarmCallbacks = {};
+  private storage: AlarmStorage;
 
-  constructor(private storage: AlarmStorage) {
+  constructor(storage: AlarmStorage) {
+    this.storage = storage;
     this.alarms = this.storage.load();
   }
 

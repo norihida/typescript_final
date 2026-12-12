@@ -1,6 +1,6 @@
 //タイマーの状態管理・残り時間計算・10ms更新（DOM非依存）
 
-import { TimerState } from "./types";
+import type { TimerState } from "./types";
 
 export type TimerCallbacks = {
   onTick?: (remainingMs: number) => void;
@@ -37,7 +37,6 @@ export class TimerManager {
   start(): void {
     if (this.remainingTime <= 0) return;
 
-    // 動作中の再カウントダウン（A案）に備え、既存のタイマーをクリアして再始動する
     this.clearTimer();
     this.setState("running");
     this.startTime = Date.now();

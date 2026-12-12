@@ -2,10 +2,12 @@
 
 import { AlarmManager } from "./alarmManager";
 import { SoundPlayer } from "./soundPlayer";
-import { AlarmItem } from "./types";
+import type { AlarmItem } from "./types";
 import { setupLoopingInput, showSystemMessage } from "./uiHelper";
 
 export class AlarmView {
+  private alarmManager: AlarmManager;
+  private soundPlayer: SoundPlayer;
   private listEl: HTMLElement;
   private hourInput: HTMLInputElement;
   private minuteInput: HTMLInputElement;
@@ -14,10 +16,9 @@ export class AlarmView {
   private modalTimeEl: HTMLElement;
   private modalStopBtn: HTMLElement;
 
-  constructor(
-    private alarmManager: AlarmManager,
-    private soundPlayer: SoundPlayer
-  ) {
+  constructor(alarmManager: AlarmManager, soundPlayer: SoundPlayer) {
+    this.alarmManager = alarmManager;
+    this.soundPlayer = soundPlayer;
     this.listEl = document.getElementById("alarm-list")!;
     this.hourInput = document.getElementById("alarm-hour") as HTMLInputElement;
     this.minuteInput = document.getElementById("alarm-minute") as HTMLInputElement;
