@@ -2,11 +2,13 @@
 :root {
   --bg-color: #0a0b10;
   --panel-color: rgba(20, 25, 35, 0.8);
+  --panel-dark: #10141d;
   --accent-color: #00f2ff; /* サイアン（近未来の青） */
   --accent-glow: 0 0 10px #00f2ff, 0 0 20px #00f2ff;
   --text-color: #e0e0e0;
+  --text-dim: #8892b0;
   --danger-color: #ff0055;
-    --pink: #ff0055;         /* 一時停止時の赤（ネオンピンク） */
+  --pink: #ff0055;         /* 一時停止時の赤（ネオンピンク） */
   --pink-glow: 0 0 10px #ff0055, 0 0 20px #ff0055;
 }
 
@@ -131,12 +133,12 @@ button:not(.tab-btn):hover {
 }
 
 /* 特定のボタン色 */
-#sw-start, #tm-start, #alarm-add {
+#tm-start, #alarm-add {
   border-color: var(--accent-color);
   color: var(--accent-color);
 }
 
-#sw-stop, #tm-pause {
+#tm-pause {
   border-color: var(--danger-color);
   color: var(--danger-color);
 }
