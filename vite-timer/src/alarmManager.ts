@@ -17,8 +17,8 @@ export class AlarmManager {
   private storage: AlarmStorage;
 
   constructor(storage: AlarmStorage) {
-    this.storage = storage;
-    this.alarms = this.storage.load();
+  this.storage = storage;
+  this.alarms = this.storage.load().slice(0, this.maxAlarms);
   }
 
   setCallbacks(callbacks: AlarmCallbacks): void {
