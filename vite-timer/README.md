@@ -9,6 +9,9 @@ npm install
 # 開発サーバー起動（開発・動作確認用）
 npm run dev
 
+# 単体テストの実行
+npm test
+
 # 本番ビルド
 npm run build
 ```
