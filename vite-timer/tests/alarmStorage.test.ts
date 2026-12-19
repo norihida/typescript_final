@@ -79,4 +79,10 @@ describe("AlarmStorage", () => {
       { id: 5, hour: 12, minute: 0, enabled: true },
     ]);
   });
+
+  it("空配列 [] が保存されている場合は空配列を返すこと", () => {
+    const storage = new AlarmStorage();
+    storage.save([]);
+    expect(storage.load()).toEqual([]);
+  });
 });
