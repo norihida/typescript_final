@@ -53,7 +53,16 @@ export class AlarmManager {
   }
 
   add(hour: number, minute: number): boolean {
-    if (this.isFull() || this.isDuplicate(hour, minute)) {
+    if (
+      !Number.isInteger(hour) ||
+      !Number.isInteger(minute) ||
+      hour < 0 ||
+      hour > 23 ||
+      minute < 0 ||
+      minute > 59 ||
+      this.isFull() ||
+      this.isDuplicate(hour, minute)
+    ) {
       return false;
     }
 
