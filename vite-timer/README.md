@@ -11,6 +11,7 @@ npm run dev
 
 # 単体テストの実行
 npm test
+npm test -- --reporter=verbose
 
 # 本番ビルド
 npm run build
