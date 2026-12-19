@@ -176,4 +176,54 @@ describe("AlarmManager", () => {
     vi.advanceTimersByTime(2000);
     expect(onRing).not.toHaveBeenCalled();
   });
+
+  it("toggle 後に変更結果がストレージへ保存されること", () => {
+    const storage = new AlarmStorage();
+    const saveSpy = vi.spyOn(storage, "save");
+    const manager = new AlarmManager(storage);
+
+    manager.add(7, 0);
+    const id = manager.getAlarms()[0].id;
+    manager.toggle(id);
+
+    expect(saveSpy).toHaveBeenCalledTimes(2);
+    expect(new AlarmStorage().load()[0].enabled).toBe(false);
+  });
+
+  it("remove 後に削除結果がストレージへ保存されること", () => {
+    const storage = new AlarmStorage();
+    const saveSpy = vi.spyOn(storage, "save");
+    const manager = new AlarmManager(storage);
+
+    manager.add(7, 0);
+    manager.add(8, 0);
+    const firstId = manager.getAlarms()[0].id;
+    manager.remove(firstId);
+
+    expect(saveSpy).toHaveBeenCalledTimes(3);
+    const loaded = new AlarmStorage().load();
+    expect(loaded).toHaveLength(1);
+    expect(loaded[0].hour).toBe(8);
+  });
+
+  it("時刻の境界値（00:00 と 23:59）を登録できること", () => {
+    const manager = new AlarmManager(new AlarmStorage());
+
+    expect(manager.add(0, 0)).toBe(true);
+    expect(manager.add(23, 59)).toBe(true);
+    expect(manager.getAlarms()).toHaveLength(2);
+  });
+
+  it("存在しない ID で toggle や remove を行っても既存データに影響しないこと", () => {
+    const manager = new AlarmManager(new AlarmStorage());
+    manager.add(7, 0);
+
+    manager.toggle(999999);
+    manager.remove(999999);
+
+    const alarms = manager.getAlarms();
+    expect(alarms).toHaveLength(1);
+    expect(alarms[0].hour).toBe(7);
+    expect(alarms[0].enabled).toBe(true);
+  });
 });
