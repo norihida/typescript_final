@@ -93,4 +93,23 @@ describe("SoundPlayer", () => {
     expect(latestAudioInstance.currentTime).toBe(0);
     expect(latestAudioInstance.play).toHaveBeenCalledTimes(2);
   });
+
+  it("すべて stop したあとに再度 play すると再び再生が開始されること", () => {
+    const player = new SoundPlayer("/alarm.mp3");
+    player.play("timer");
+    player.stop("timer");
+
+    player.play("alarm");
+    expect(latestAudioInstance.play).toHaveBeenCalledTimes(2);
+    expect(latestAudioInstance.loop).toBe(true);
+  });
+
+  it("未登録の識別子を stop に渡しても再生中の音声に影響しないこと", () => {
+    const player = new SoundPlayer("/alarm.mp3");
+    player.play("timer");
+
+    player.stop("unknown");
+    expect(latestAudioInstance.pause).not.toHaveBeenCalled();
+    expect(latestAudioInstance.loop).toBe(true);
+  });
 });
