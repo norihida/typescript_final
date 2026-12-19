@@ -26,14 +26,14 @@
     <input id="minutes" type="number" placeholder="分" min="-1" max="60" value="0">
     <input id="seconds" type="number" placeholder="秒" min="-1" max="60" value="0">
 
-    <button id="tm-start">開始</button>
+    <button id="tm-start" disabled>開始</button>
     <button id="tm-pause">一時停止</button>
     <button id="tm-reset">リセット</button>
-    <div id="tm-error" class="error-message"></div>
   </div>
 
   <!-- アラーム -->
   <div id="alarm" class="tab-content">
+    <div id="alarm-count" class="alarm-count">MEMORY: 0 / 5</div>
     <input id="alarm-hour" type="number" placeholder="時" min="-1" max="24">
     <input id="alarm-minute" type="number" placeholder="分" min="-1" max="60">
     <button id="alarm-add">追加</button>

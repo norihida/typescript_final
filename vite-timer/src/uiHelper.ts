@@ -1,30 +1,4 @@
-//警告メッセージ表示（連続表示対策済み）、ループ入力設定、タブ切替
-
-const messageTimers = new Map<string, ReturnType<typeof setTimeout>>();
-
-export const showSystemMessage = (
-  elementId: string,
-  message: string,
-  durationMs: number = 3000
-): void => {
-  const el = document.getElementById(elementId);
-  if (!el) return;
-
-  const prevTimer = messageTimers.get(elementId);
-  if (prevTimer !== undefined) {
-    clearTimeout(prevTimer);
-  }
-
-  el.textContent = `> ${message}`;
-  el.classList.add("visible");
-
-  const timerId = setTimeout(() => {
-    el.classList.remove("visible");
-    messageTimers.delete(elementId);
-  }, durationMs);
-
-  messageTimers.set(elementId, timerId);
-};
+//ループ入力設定、タブ切替
 
 export const setupLoopingInput = (
   id: string,

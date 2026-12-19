@@ -127,9 +127,18 @@ button:not(.tab-btn) {
   transition: 0.2s;
 }
 
-button:not(.tab-btn):hover {
+button:not(.tab-btn):not(:disabled):hover {
   background: var(--text-color);
   color: #000;
+}
+
+button:not(.tab-btn):disabled {
+  color: #555 !important;
+  border-color: #333 !important;
+  background: rgba(255, 255, 255, 0.02) !important;
+  cursor: not-allowed;
+  opacity: 0.5;
+  box-shadow: none !important;
 }
 
 /* 特定のボタン色 */
@@ -353,4 +362,20 @@ li {
   0% { opacity: 1; }
   50% { opacity: 0.5; }
   100% { opacity: 1; }
+}
+
+/* アラーム登録件数インジケーター */
+.alarm-count {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.95rem;
+  color: var(--accent-color);
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+  text-shadow: 0 0 5px var(--accent-color);
+  transition: all 0.3s ease;
+}
+
+.alarm-count.full {
+  color: var(--pink);
+  text-shadow: var(--pink-glow);
 }

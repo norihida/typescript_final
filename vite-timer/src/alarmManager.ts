@@ -6,7 +6,6 @@ import type { AlarmItem } from "./types";
 export type AlarmCallbacks = {
   onChange?: (alarms: AlarmItem[]) => void;
   onRing?: (triggeredAlarms: AlarmItem[]) => void;
-  onMemoryFull?: () => void;
 };
 
 export class AlarmManager {
@@ -17,8 +16,8 @@ export class AlarmManager {
   private storage: AlarmStorage;
 
   constructor(storage: AlarmStorage) {
-  this.storage = storage;
-  this.alarms = this.storage.load().slice(0, this.maxAlarms);
+    this.storage = storage;
+    this.alarms = this.storage.load().slice(0, this.maxAlarms);
   }
 
   setCallbacks(callbacks: AlarmCallbacks): void {
@@ -27,6 +26,18 @@ export class AlarmManager {
 
   getAlarms(): AlarmItem[] {
     return [...this.alarms];
+  }
+
+  getMaxAlarms(): number {
+    return this.maxAlarms;
+  }
+
+  isFull(): boolean {
+    return this.alarms.length >= this.maxAlarms;
+  }
+
+  isDuplicate(hour: number, minute: number): boolean {
+    return this.alarms.some((a) => a.hour === hour && a.minute === minute);
   }
 
   startChecking(): void {
@@ -42,8 +53,7 @@ export class AlarmManager {
   }
 
   add(hour: number, minute: number): boolean {
-    if (this.alarms.length >= this.maxAlarms) {
-      this.callbacks.onMemoryFull?.();
+    if (this.isFull() || this.isDuplicate(hour, minute)) {
       return false;
     }
 

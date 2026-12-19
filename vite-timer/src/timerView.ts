@@ -3,7 +3,7 @@
 import { SoundPlayer } from "./soundPlayer";
 import { TimerManager } from "./timerManager";
 import type { TimerState } from "./types";
-import { setupLoopingInput, showSystemMessage } from "./uiHelper";
+import { setupLoopingInput } from "./uiHelper";
 
 export class TimerView {
   private timerManager: TimerManager;
@@ -12,7 +12,7 @@ export class TimerView {
   private hourInput: HTMLInputElement;
   private minInput: HTMLInputElement;
   private secInput: HTMLInputElement;
-  private startBtn: HTMLElement;
+  private startBtn: HTMLButtonElement;
   private pauseBtn: HTMLElement;
   private resetBtn: HTMLElement;
   private modalEl: HTMLElement;
@@ -25,7 +25,7 @@ export class TimerView {
     this.hourInput = document.getElementById("hours") as HTMLInputElement;
     this.minInput = document.getElementById("minutes") as HTMLInputElement;
     this.secInput = document.getElementById("seconds") as HTMLInputElement;
-    this.startBtn = document.getElementById("tm-start")!;
+    this.startBtn = document.getElementById("tm-start") as HTMLButtonElement;
     this.pauseBtn = document.getElementById("tm-pause")!;
     this.resetBtn = document.getElementById("tm-reset")!;
     this.modalEl = document.getElementById("tm-modal")!;
@@ -39,6 +39,14 @@ export class TimerView {
     setupLoopingInput("minutes", -1, 60);
     setupLoopingInput("seconds", -1, 60);
 
+    const onInputChanged = () => this.updateStartButtonState();
+    this.hourInput.addEventListener("input", onInputChanged);
+    this.minInput.addEventListener("input", onInputChanged);
+    this.secInput.addEventListener("input", onInputChanged);
+    this.hourInput.addEventListener("blur", onInputChanged);
+    this.minInput.addEventListener("blur", onInputChanged);
+    this.secInput.addEventListener("blur", onInputChanged);
+
     this.timerManager.setCallbacks({
       onTick: (remainingMs) => this.renderTime(remainingMs),
       onStateChange: (state) => this.handleStateChange(state),
@@ -49,6 +57,21 @@ export class TimerView {
     this.pauseBtn.addEventListener("click", () => this.timerManager.pause());
     this.resetBtn.addEventListener("click", () => this.timerManager.reset());
     this.modalStopBtn.addEventListener("click", () => this.handleModalClose());
+
+    this.updateStartButtonState();
+  }
+
+  private updateStartButtonState(): void {
+    const state = this.timerManager.getState();
+    if (state === "running" || state === "paused") {
+      this.startBtn.disabled = false;
+      return;
+    }
+
+    const h = Number(this.hourInput.value) || 0;
+    const m = Number(this.minInput.value) || 0;
+    const s = Number(this.secInput.value) || 0;
+    this.startBtn.disabled = h === 0 && m === 0 && s === 0;
   }
 
   private handleStartClick(): void {
@@ -65,10 +88,7 @@ export class TimerView {
     const m = Number(this.minInput.value) || 0;
     const s = Number(this.secInput.value) || 0;
 
-    if (h === 0 && m === 0 && s === 0) {
-      showSystemMessage("tm-error", "ERROR: TIME SETUP REQUIRED");
-      return;
-    }
+    if (h === 0 && m === 0 && s === 0) return;
 
     this.timerManager.setTime(h, m, s);
     this.timerManager.start();
@@ -85,6 +105,8 @@ export class TimerView {
     } else {
       this.displayEl.classList.remove("paused");
     }
+
+    this.updateStartButtonState();
   }
 
   private handleExpire(): void {

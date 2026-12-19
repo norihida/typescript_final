@@ -3,15 +3,17 @@
 import { AlarmManager } from "./alarmManager";
 import { SoundPlayer } from "./soundPlayer";
 import type { AlarmItem } from "./types";
-import { setupLoopingInput, showSystemMessage } from "./uiHelper";
+import { setupLoopingInput } from "./uiHelper";
 
 export class AlarmView {
   private alarmManager: AlarmManager;
   private soundPlayer: SoundPlayer;
   private listEl: HTMLElement;
+  private countEl: HTMLElement;
+  private noticeEl: HTMLElement;
   private hourInput: HTMLInputElement;
   private minuteInput: HTMLInputElement;
-  private addBtn: HTMLElement;
+  private addBtn: HTMLButtonElement;
   private modalEl: HTMLElement;
   private modalTimeEl: HTMLElement;
   private modalStopBtn: HTMLElement;
@@ -20,9 +22,11 @@ export class AlarmView {
     this.alarmManager = alarmManager;
     this.soundPlayer = soundPlayer;
     this.listEl = document.getElementById("alarm-list")!;
+    this.countEl = document.getElementById("alarm-count")!;
+    this.noticeEl = document.getElementById("alarm-error")!;
     this.hourInput = document.getElementById("alarm-hour") as HTMLInputElement;
     this.minuteInput = document.getElementById("alarm-minute") as HTMLInputElement;
-    this.addBtn = document.getElementById("alarm-add")!;
+    this.addBtn = document.getElementById("alarm-add") as HTMLButtonElement;
     this.modalEl = document.getElementById("alarm-modal")!;
     this.modalTimeEl = document.getElementById("modal-time")!;
     this.modalStopBtn = document.getElementById("modal-stop-btn")!;
@@ -33,13 +37,18 @@ export class AlarmView {
   private init(): void {
     setupLoopingInput("alarm-hour", -1, 24);
     setupLoopingInput("alarm-minute", -1, 60);
+
+    const onInputChanged = () => this.updateAddButtonState();
+    this.hourInput.addEventListener("input", onInputChanged);
+    this.minuteInput.addEventListener("input", onInputChanged);
+    this.hourInput.addEventListener("blur", onInputChanged);
+    this.minuteInput.addEventListener("blur", onInputChanged);
+
     this.setDefaultAlarmTime();
 
     this.alarmManager.setCallbacks({
       onChange: (alarms) => this.render(alarms),
       onRing: () => this.handleRing(),
-      onMemoryFull: () =>
-        showSystemMessage("alarm-error", "ERROR: MEMORY FULL (MAX 5)"),
     });
 
     this.addBtn.addEventListener("click", () => this.handleAddClick());
@@ -55,23 +64,76 @@ export class AlarmView {
     this.minuteInput.value = String(now.getMinutes()).padStart(2, "0");
   }
 
-  private handleAddClick(): void {
-    if (this.hourInput.value === "" || this.minuteInput.value === "") {
-      showSystemMessage("alarm-error", "ERROR: TIME SETUP REQUIRED");
+  private updateAddButtonState(): void {
+    const alarms = this.alarmManager.getAlarms();
+    const max = this.alarmManager.getMaxAlarms();
+    const isFull = this.alarmManager.isFull();
+
+    this.countEl.textContent = isFull
+      ? `MEMORY: ${alarms.length} / ${max} (MAX)`
+      : `MEMORY: ${alarms.length} / ${max}`;
+    this.countEl.classList.toggle("full", isFull);
+
+    if (isFull) {
+      this.addBtn.disabled = true;
+      this.noticeEl.textContent = "";
+      this.noticeEl.classList.remove("visible");
       return;
     }
 
     const hour = Number(this.hourInput.value);
     const minute = Number(this.minuteInput.value);
+    const isInvalid =
+      this.hourInput.value === "" ||
+      this.minuteInput.value === "" ||
+      isNaN(hour) ||
+      isNaN(minute) ||
+      hour < 0 ||
+      hour > 23 ||
+      minute < 0 ||
+      minute > 59;
 
-    if (isNaN(hour) || isNaN(minute) || hour < 0 || hour > 23 || minute < 0 || minute > 59) {
-      showSystemMessage("alarm-error", "ERROR: INVALID TIME (00:00-23:59)");
+    if (isInvalid) {
+      this.addBtn.disabled = true;
+      this.noticeEl.textContent = "> INVALID TIME (00:00-23:59)";
+      this.noticeEl.classList.add("visible");
+      return;
+    }
+
+    if (this.alarmManager.isDuplicate(hour, minute)) {
+      this.addBtn.disabled = true;
+      this.noticeEl.textContent = "> ALREADY REGISTERED";
+      this.noticeEl.classList.add("visible");
+      return;
+    }
+
+    this.addBtn.disabled = false;
+    this.noticeEl.textContent = "";
+    this.noticeEl.classList.remove("visible");
+  }
+
+  private handleAddClick(): void {
+    const hour = Number(this.hourInput.value);
+    const minute = Number(this.minuteInput.value);
+
+    if (
+      this.hourInput.value === "" ||
+      this.minuteInput.value === "" ||
+      isNaN(hour) ||
+      isNaN(minute) ||
+      hour < 0 ||
+      hour > 23 ||
+      minute < 0 ||
+      minute > 59
+    ) {
+      this.updateAddButtonState();
       return;
     }
 
     const added = this.alarmManager.add(hour, minute);
     if (added) {
       this.setDefaultAlarmTime();
+      this.updateAddButtonState();
     }
   }
 
@@ -88,6 +150,7 @@ export class AlarmView {
 
   private render(alarms: AlarmItem[]): void {
     this.listEl.innerHTML = "";
+    this.updateAddButtonState();
 
     if (alarms.length === 0) {
       const emptyMsg = document.createElement("p");
