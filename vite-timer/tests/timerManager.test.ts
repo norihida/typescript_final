@@ -155,4 +155,27 @@ describe("TimerManager", () => {
     expect(onTick).toHaveBeenLastCalledWith(0);
     expect(onStateChange).toHaveBeenLastCalledWith("idle");
   });
+
+  it("expired 中に pause しても状態が維持されること", () => {
+    const timer = new TimerManager();
+    timer.setTime(0, 0, 1);
+    timer.start();
+    vi.advanceTimersByTime(1000);
+    expect(timer.getState()).toBe("expired");
+
+    timer.pause();
+    expect(timer.getState()).toBe("expired");
+  });
+
+  it("expired 中に reset すると idle かつ残り時間 0 に戻ること", () => {
+    const timer = new TimerManager();
+    timer.setTime(0, 0, 1);
+    timer.start();
+    vi.advanceTimersByTime(1000);
+    expect(timer.getState()).toBe("expired");
+
+    timer.reset();
+    expect(timer.getState()).toBe("idle");
+    expect(timer.getRemainingTime()).toBe(0);
+  });
 });
